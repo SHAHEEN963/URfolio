@@ -76,10 +76,11 @@ visible content without touching code — text, images, the logo, work items
    ADMIN_PASSWORD_HASH=scrypt\$...\$...
    ```
 
-   **Escape every `$` in the hash as `\$`** — otherwise Next's env loader
+   In `.env.local`, **escape every `$` in the hash as `\$`** — otherwise Next's env loader
    tries to expand `$<hex>` as a variable reference and silently corrupts the
    value, which shows up as "Incorrect email or password" even with the right
-   password.
+   password. In your host's settings (Vercel), paste the hash **without** the
+   backslashes. `npm run set-password` prints both versions.
 
 3. Restart the dev server (or redeploy). Sign in at `/dashboard` with that
    email and password. The session cookie lasts 400 days or until you log
@@ -92,10 +93,14 @@ visible content without touching code — text, images, the logo, work items
   `src/content/site.ts`'s defaults.
 - **Production (Vercel)**: a [Vercel Blob](https://vercel.com/docs/storage/vercel-blob)
   store, since a deployed serverless filesystem can't be written to. Add a
-  Blob store to your Vercel project and set `BLOB_READ_WRITE_TOKEN` (Vercel
+  Blob store **with public access** to your Vercel project (access can't be
+  changed later, and images need it to be public) and set `BLOB_READ_WRITE_TOKEN` (Vercel
   does this automatically if you attach the store through its dashboard).
   Without it, `/dashboard` still loads and lets you look around, but shows a
   banner explaining that saves and image uploads won't persist.
+  Each save is a new file under `content/`; the latest 20 are kept. Images can
+  be up to 4MB. A build fails if saved content exists but can't be read, rather
+  than publishing the defaults over it.
 
 Changing `ADMIN_EMAIL` or `ADMIN_PASSWORD_HASH` immediately invalidates any
 existing session, even ones with an unexpired cookie.
@@ -104,7 +109,8 @@ existing session, even ones with an unexpired cookie.
 
 `content/site.ts`'s own numbers, prices and testimonials have since been
 replaced with realistic sample data (edit them via `/dashboard` or the file
-directly) — running `npm run check-placeholders` should report none left:
+directly) — running `npm run check-placeholders` lists what is still
+empty:
 
 ```bash
 npm run check-placeholders
@@ -129,9 +135,9 @@ Two more things aren't bracketed but are still placeholders:
     already point there; nothing else needs to change once it's bought and
     pointed at wherever this is hosted.
   - `FORMSPREE_ENDPOINT` — empty. The brief form (`Contact.tsx` →
-    `submitBrief()`) posts here; without it, submitting the form correctly
-    shows "Form isn't connected yet" and offers the WhatsApp link instead of
-    silently pretending to succeed. Create a form at
+    `submitBrief()`) posts here; without it, submitting the form asks
+    the visitor to send it on WhatsApp, with their answers pre-filled, instead
+    of silently pretending to succeed. Create a form at
     [formspree.io](https://formspree.io) and paste its endpoint in.
 - **The FAQ's "Can I update it later?" answer** is a real draft I wrote (a
   short window of free polish after launch, plus an optional ongoing care
@@ -148,7 +154,7 @@ hides instead of showing a dashed placeholder.
 - An outlined "URfolio" wordmark SVG (Illustrator/Photoshop export) — Adobe
   Fonts never exposes its font *file* to a build step, so the generated
   Open Graph image and app icons currently fall back to a system sans rather
-  than Vesterbro (`src/app/opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx`).
+  than Vesterbro (`src/app/(site)/opengraph-image.tsx`, `icon.tsx`, `apple-icon.tsx`).
 - Set your Adobe Fonts kit's **Font display** to `swap` (the brief's
   performance ask) — this is a setting in the Adobe Fonts web project, not
   something this repo controls.
@@ -158,10 +164,10 @@ hides instead of showing a dashed placeholder.
 ```
 src/
   app/
-    (site)/       layout.tsx · page.tsx        ← the public marketing site
+    (site)/       layout.tsx · page.tsx · opengraph-image.tsx  ← the public marketing site
     (dashboard)/  layout.tsx
       dashboard/  page.tsx · login/ · _components/  ← Editor.tsx, fields.tsx
-    globals.css · icon.tsx · apple-icon.tsx · opengraph-image.tsx
+    globals.css · icon.tsx · apple-icon.tsx
     sitemap.ts · robots.ts
   proxy.ts        redirects signed-out /dashboard/* requests to /dashboard/login
   components/

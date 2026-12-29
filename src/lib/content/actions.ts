@@ -7,12 +7,12 @@ import { revalidatePath } from "next/cache";
 import { del, put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/auth/admin";
 import { getContent, isWritable, saveContent } from "./store";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "./limits";
 import type { SiteContent } from "@/content/site";
 
 export type SaveResult = { ok: boolean; message: string };
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
@@ -63,7 +63,7 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
     return { ok: false, message: "No file selected." };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, message: "Image is larger than 5MB." };
+    return { ok: false, message: `Image is larger than ${MAX_UPLOAD_MB}MB.` };
   }
 
   const extension = ALLOWED_TYPES[file.type];
@@ -85,7 +85,12 @@ export async function uploadImage(formData: FormData): Promise<UploadResult> {
     await fs.writeFile(path.join(UPLOAD_DIR, filename), bytes);
     return { ok: true, path: `/uploads/${filename}`, message: "Image uploaded." };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : "Could not upload image." };
+    const message = error instanceof Error ? error.message : "Could not upload image.";
+    // Access is fixed per Blob store, and images need a public one.
+    if (/private store/i.test(message)) {
+      return { ok: false, message: "Images need a Blob store with public access — this one is private (see README)." };
+    }
+    return { ok: false, message };
   }
 }
 

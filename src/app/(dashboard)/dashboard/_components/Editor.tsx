@@ -50,9 +50,13 @@ export function Editor({ initialContent, writable, storageNotice }: { initialCon
 
   function save() {
     startTransition(async () => {
-      const result = await saveSiteContent(content);
-      setMessage({ ok: result.ok, text: result.message });
-      if (result.ok) setDirty(false);
+      try {
+        const result = await saveSiteContent(content);
+        setMessage({ ok: result.ok, text: result.message });
+        if (result.ok) setDirty(false);
+      } catch {
+        setMessage({ ok: false, text: "Could not save. Your edits are still here — please try again." });
+      }
     });
   }
 

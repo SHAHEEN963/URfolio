@@ -291,6 +291,17 @@ html[data-preloader="skip"] #urfolio-preloader {
   display: none;
 }
 
+/* Failsafe: uncovers the page if the scripts that normally remove the
+   preloader never load. Preloader.tsx switches this off once it's running. */
+#urfolio-preloader {
+  animation: preloader-failsafe 0s 5s forwards;
+}
+@keyframes preloader-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* Reduced motion: signature moments and scroll-driven effects short-circuit
    to their finished state in each component; this just kills leftover CSS
    transitions/animations globally as a backstop. */

@@ -39,8 +39,8 @@ function Card({ plan }: { plan: PricingPlan }) {
       }`}
     >
       {plan.featured && (
-        <div className="mb-2 flex items-center gap-2 text-small text-caramel">
-          <SparkleOverlay className="h-3.5 w-3.5" />
+        <div className="mb-2 flex items-center gap-2 text-small text-fg">
+          <SparkleOverlay className="h-3.5 w-3.5 text-caramel" />
           Recommended
         </div>
       )}

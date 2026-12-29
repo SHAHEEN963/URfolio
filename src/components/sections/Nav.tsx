@@ -63,15 +63,18 @@ export function Nav() {
     const bars = el.querySelectorAll<HTMLElement>("[data-menu-bar]");
     const links = el.querySelectorAll<HTMLElement>("[data-menu-link]");
 
+    gsap.killTweensOf(el);
+
     if (menuOpen) {
       document.body.style.overflow = "hidden";
       if (reduced) {
+        gsap.set(el, { display: "flex", opacity: 1 });
         gsap.set(bars, { scaleY: 1 });
         gsap.set(links, { opacity: 1, y: 0 });
         return;
       }
       const tl = gsap.timeline();
-      tl.set(el, { display: "flex" })
+      tl.set(el, { display: "flex", opacity: 1 })
         .fromTo(bars, { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: gsapEase.wipe, stagger: stagger.bars })
         .fromTo(
           links,
@@ -81,7 +84,10 @@ export function Nav() {
         );
     } else {
       document.body.style.overflow = "";
-      if (reduced) return;
+      if (reduced) {
+        gsap.set(el, { display: "none" });
+        return;
+      }
       gsap.to(el, { opacity: 0, duration: 0.2, onComplete: () => gsap.set(el, { display: "none", opacity: 1 }) });
     }
   }, [menuOpen, reduced]);

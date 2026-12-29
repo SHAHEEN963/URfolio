@@ -41,7 +41,9 @@ if (!password || password.length < 12) {
 
 const hash = await hashPassword(password);
 
-console.log("\n✓ Add these to .env.local (development) and your host's environment");
-console.log("  variables (production) — the password itself is not stored anywhere:\n");
+console.log("\n✓ Done — the password itself is not stored anywhere.\n");
+console.log("For .env.local (development), with each $ escaped:\n");
 console.log(`ADMIN_EMAIL=you@example.com`);
+console.log(`ADMIN_PASSWORD_HASH=${hash.replaceAll("$", "\\$")}\n`);
+console.log("For your host's environment variables (production), exactly as is:\n");
 console.log(`ADMIN_PASSWORD_HASH=${hash}\n`);

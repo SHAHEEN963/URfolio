@@ -2,6 +2,7 @@
 
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { uploadImage } from "@/lib/content/actions";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "@/lib/content/limits";
 import type { Maybe } from "@/content/site";
 
 const inputClass =
@@ -340,14 +341,22 @@ export function ImagePicker({
   function handleFile(file: File | undefined) {
     if (!file) return;
     setError(null);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError(`Image is larger than ${MAX_UPLOAD_MB}MB.`);
+      return;
+    }
     const formData = new FormData();
     formData.append("file", file);
     startTransition(async () => {
-      const result = await uploadImage(formData);
-      if (result.ok && result.path) {
-        onChange(result.path);
-      } else {
-        setError(result.message);
+      try {
+        const result = await uploadImage(formData);
+        if (result.ok && result.path) {
+          onChange(result.path);
+        } else {
+          setError(result.message);
+        }
+      } catch {
+        setError("Upload failed. Please try again.");
       }
     });
   }
