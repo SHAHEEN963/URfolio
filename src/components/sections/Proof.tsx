@@ -20,13 +20,16 @@ function Counter({ value, suffix, label }: { value: number | string; suffix: str
     if (!el) return;
     gsap.registerPlugin(ScrollTrigger);
     const obj = { n: 0 };
+    // Count in the value's own precision, so 4.9 doesn't end up as 5.
+    const decimals = String(value).split(".")[1]?.length ?? 0;
+    el.textContent = "0";
     const ctx = gsap.context(() => {
       gsap.to(obj, {
         n: value,
         duration: reduced ? 0 : 1.4,
         ease: "power2.out",
         onUpdate: () => {
-          el.textContent = Math.round(obj.n).toString();
+          el.textContent = obj.n.toFixed(decimals);
         },
         scrollTrigger: { trigger: el, start: "top 90%", once: true },
       });
@@ -42,7 +45,7 @@ function Counter({ value, suffix, label }: { value: number | string; suffix: str
         ) : (
           <>
             <span ref={ref} className="tabular-nums">
-              0
+              {value}
             </span>
             {suffix}
           </>

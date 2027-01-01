@@ -38,16 +38,6 @@ function walk(value, path) {
 
 walk(site, "site");
 
-if (found.length === 0) {
-  console.log("No placeholders found in content/site.ts. ✓");
-  process.exit(0);
-}
-
-console.log(`${found.length} placeholder value(s) in content/site.ts:\n`);
-for (const { path, value } of found) {
-  console.log(`  ${path.padEnd(48)} ${JSON.stringify(value)}`);
-}
-
 // contact.email/whatsapp/socials[].href are empty strings rather than
 // `[bracketed]` text when unfilled, so the walk above never catches them —
 // checked separately here.
@@ -57,7 +47,19 @@ const emptyContactFields = [
   ...site.contact.socials.filter((s) => !s.href).map((s) => `contact.socials["${s.id}"].href`),
 ].filter(Boolean);
 
+if (found.length === 0 && emptyContactFields.length === 0) {
+  console.log("No placeholders found in content/site.ts. ✓");
+  process.exit(0);
+}
+
+if (found.length > 0) {
+  console.log(`${found.length} placeholder value(s) in content/site.ts:\n`);
+  for (const { path, value } of found) {
+    console.log(`  ${path.padEnd(48)} ${JSON.stringify(value)}`);
+  }
+}
+
 if (emptyContactFields.length > 0) {
-  console.log(`\nAlso empty (render as disabled placeholders): ${emptyContactFields.join(", ")}`);
+  console.log(`\nEmpty (render as disabled placeholders): ${emptyContactFields.join(", ")}`);
 }
 process.exit(1);

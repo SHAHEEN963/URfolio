@@ -10,10 +10,15 @@ export default async function DashboardPage() {
   const email = await getSessionEmail();
   if (!email) redirect("/dashboard/login");
 
-  const content = await getContent();
+  // Never open the editor on fallback content: saving it would replace the
+  // real content that just couldn't be read.
+  const content = await getContent().catch((error: unknown) => {
+    console.error("Dashboard could not load saved content:", error);
+    return null;
+  });
   const writable = isWritable();
   const storageNotice =
-    "Changes here won't be saved: this deployment has no writable storage configured yet. Add a Vercel Blob store and set BLOB_READ_WRITE_TOKEN (see README), then redeploy.";
+    "Changes here won't be saved: this deployment has no writable storage configured yet. Add a public Vercel Blob store and connect it to this project (see README), then redeploy.";
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-10">
@@ -32,7 +37,14 @@ export default async function DashboardPage() {
         </form>
       </header>
 
-      <Editor initialContent={content} writable={writable} storageNotice={storageNotice} />
+      {content ? (
+        <Editor initialContent={content} writable={writable} storageNotice={storageNotice} />
+      ) : (
+        <p role="alert" className="rounded-[var(--radius-sm)] border border-mauve/40 bg-mauve/10 p-4 text-sm leading-relaxed text-fg">
+          Your saved content couldn&apos;t be loaded, so editing is off to keep it from being overwritten. Reload the page
+          to try again.
+        </p>
+      )}
     </div>
   );
 }

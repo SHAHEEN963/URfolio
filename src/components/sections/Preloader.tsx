@@ -30,6 +30,15 @@ export function Preloader() {
     const root = rootRef.current;
     if (!root) return;
 
+    // JS is running, so take over from the CSS failsafe (globals.css) —
+    // unless it already hid the overlay because the scripts were slow.
+    if (getComputedStyle(root).visibility === "hidden") {
+      root.style.display = "none";
+      markReady();
+      return;
+    }
+    root.style.animation = "none";
+
     try {
       sessionStorage.setItem(PRELOADER_SEEN_KEY, "1");
     } catch {
@@ -47,6 +56,7 @@ export function Preloader() {
     // animation was already partly playing, hidden behind the tail end of
     // the preloader; now the sequence is strictly loader → gone → hero.
     const finish = () => {
+      window.clearTimeout(failsafe);
       root.style.display = "none";
       markReady();
     };
@@ -73,6 +83,9 @@ export function Preloader() {
       finish(); // hides the overlay and calls markReady()
     };
 
+    // The timeline takes ~1.4s. If it stalls, never leave the page covered.
+    const failsafe = window.setTimeout(skip, 4000);
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") skip();
     };
@@ -80,6 +93,7 @@ export function Preloader() {
     window.addEventListener("keydown", onKey);
 
     return () => {
+      window.clearTimeout(failsafe);
       root.removeEventListener("click", skip);
       window.removeEventListener("keydown", onKey);
       tl.kill();

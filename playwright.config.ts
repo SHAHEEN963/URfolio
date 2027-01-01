@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Serves the static export (`npm run build` output, `/out`) and runs a
+ * Serves the production build (run `npm run build` first) and runs a
  * smoke test against it at the four breakpoints the brief calls for
  * (375 / 768 / 1280 / 1920), taking a screenshot of each full page.
  */
@@ -13,7 +13,7 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
   },
   webServer: {
-    command: "npx serve -l 4173 out",
+    command: "npx next start -p 4173",
     url: "http://localhost:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,

@@ -20,15 +20,13 @@ export type SubmitResult = { ok: true } | { ok: false; error: string };
  *
  * TODO: create a form at https://formspree.io and paste its endpoint into
  * `FORMSPREE_ENDPOINT` in lib/config.ts. Until then this resolves as a
- * failure with a message pointing at that TODO, so the UI's error path is
- * exercised honestly instead of silently pretending to succeed.
+ * failure that sends the visitor to WhatsApp (Contact.tsx pre-fills their
+ * brief there), instead of silently pretending to succeed.
  */
 export async function submitBrief(payload: BriefPayload): Promise<SubmitResult> {
   if (!FORMSPREE_ENDPOINT) {
-    return {
-      ok: false,
-      error: "Form isn't connected yet — set FORMSPREE_ENDPOINT in lib/config.ts.",
-    };
+    console.warn("Brief form isn't connected: set FORMSPREE_ENDPOINT in lib/config.ts.");
+    return { ok: false, error: "We couldn't send your brief from here. Please send it on WhatsApp instead." };
   }
 
   try {

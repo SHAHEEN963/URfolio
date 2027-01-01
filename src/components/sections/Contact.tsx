@@ -86,7 +86,24 @@ export function Contact() {
     }
   };
 
-  const wa = whatsappHref(contact, "Hi! I'd like to build a portfolio with URfolio.");
+  // After a failed send, the WhatsApp link carries the brief they already wrote.
+  const labelOf = (options: { value: string; label: string }[], value: string | null) =>
+    options.find((o) => o.value === value)?.label;
+  const briefText = [
+    [contactForm.iAm.label, labelOf(contactForm.iAm.options, audience)],
+    [contactForm.need.label, labelOf(contactForm.need.options, need)],
+    [contactForm.plan.label, labelOf(contactForm.plan.options, plan)],
+    [contactForm.budget.label, labelOf(contactForm.budget.options, budget)],
+    ["Name", name],
+    ["Email", email],
+    ["Link", link],
+    ["Message", message],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join("\n");
+  const greeting = "Hi! I'd like to build a portfolio with URfolio.";
+  const wa = whatsappHref(contact, status === "error" ? `${greeting}\n\n${briefText}` : greeting);
 
   return (
     <section id="contact" className="section" aria-label="Contact">
